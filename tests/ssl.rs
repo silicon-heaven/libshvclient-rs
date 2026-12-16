@@ -23,7 +23,8 @@ async fn start_broker(broker_config: BrokerConfig, broker_address: &str) {
     shvclient::runtime::spawn_task(async {
         let executor: Arc<smol::Executor<'static>> = Arc::default();
         let (_exit_sender, exit_receiver) = futures_channel::oneshot::channel();
-        let broker = run_broker(BrokerImpl::new(broker_config, access_config, LastLogin::default(), Policies::default(), sender, None, executor.clone()), reciever, exit_receiver, executor.clone());
+        let log_specification = shvbroker::logging::log_specification_from_verbosity(None);
+        let broker = run_broker(BrokerImpl::new(broker_config, access_config, LastLogin::default(), Policies::default(), sender, None, Arc::new(std::sync::RwLock::new(log_specification)), executor.clone()), reciever, exit_receiver, executor.clone());
         executor.run(broker)
             .await
             .expect("broker accept_loop failed");
