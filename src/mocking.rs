@@ -78,8 +78,8 @@ pub struct TestApp {
 }
 
 impl TestApp {
-    pub fn request(&self, ri: impl TryInto<ShvRI, Error = impl std::fmt::Display>, param: &str) -> PendingResponse<'_> {
-        let ri = ri.try_into().unwrap_or_else(|err| panic!("Invalid RI: {err}"));
+    pub fn request(&self, ri: impl AsRef<str>, param: &str) -> PendingResponse<'_> {
+        let ri = ri.as_ref().parse::<ShvRI>().unwrap_or_else(|err| panic!("Invalid RI: {err}"));
         let path = ri.path();
         let method = ri.method();
         let mut rpc_message = RpcMessage::new_request(path, method).with_param(RpcValue::from_cpon(param).unwrap_or_else(|err| panic!("Invalid CPON '{param}': {err}")));
@@ -111,8 +111,8 @@ impl TestApp {
         }
     }
 
-    pub fn signal(&self, ri: impl TryInto<ShvRI, Error = impl std::fmt::Display>, param: &str) {
-        let ri = ri.try_into().unwrap_or_else(|err| panic!("Invalid RI: {err}"));
+    pub fn signal(&self, ri: impl AsRef<str>, param: &str) {
+        let ri = ri.as_ref().parse::<ShvRI>().unwrap_or_else(|err| panic!("Invalid RI: {err}"));
         let path = ri.path();
         let method = ri.method();
         let signal = ri.signal().unwrap_or_else(|| panic!("Signal RI must have a signal: {ri}"));
